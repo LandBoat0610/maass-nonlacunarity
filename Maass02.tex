@@ -1,0 +1,280 @@
+% Compile twice with XeLaTeX. Needs xeCJK, Noto Serif CJK SC, Latin Modern.
+% The proof of the finite kernel identity is independent of the TeX build.
+\documentclass[11pt]{article}
+\usepackage[paperwidth=153mm,paperheight=220mm,left=14mm,right=14mm,top=17mm,bottom=17mm,headheight=13pt,headsep=6mm,footskip=10mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{fontspec,xeCJK}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont[Scale=0.89]{Latin Modern Mono}
+\IfFontExistsTF{Noto Serif CJK SC}{%
+  \setCJKmainfont[AutoFakeBold=2]{Noto Serif CJK SC}%
+  \setCJKsansfont[AutoFakeBold=2]{Noto Serif CJK SC}%
+  \setCJKmonofont{Noto Serif CJK SC}%
+}{\setCJKmainfont[AutoFakeBold=2]{FandolSong-Regular.otf}%
+  \setCJKsansfont[AutoFakeBold=2]{FandolSong-Regular.otf}%
+  \setCJKmonofont{FandolSong-Regular.otf}}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{142C40}
+\definecolor{accent}{HTML}{006C65}
+\definecolor{muted}{HTML}{415767}
+\definecolor{rulec}{HTML}{ADC9C9}
+\usepackage[unicode,colorlinks=true,linkcolor=accent,urlcolor=accent,pdftitle={一级 Hecke--Maass 形式的非稀疏性：四倍次对称幂与正核},pdfauthor={数学研究笔记}]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.7pt plus 0.6pt minus 0.3pt}
+\linespread{1.12}
+\setlength{\emergencystretch}{1.3em}
+\setlength{\jot}{4pt}
+\newcommand{\ds}{\displaystyle}
+\newcommand{\R}{\mathbb{R}}\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\ee}{\mathrm{e}}\newcommand{\ii}{\mathrm{i}}
+\newcommand{\dd}{\,\mathrm{d}}\newcommand{\eps}{\varepsilon}
+\newcommand{\GR}{\Gamma_{\R}}\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\re}{\operatorname{Re}}\newcommand{\im}{\operatorname{Im}}
+\newcommand{\ind}{\mathbf{1}}\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\HL}{\mathrm{H}_{\mathrm{line}}}
+\newcommand{\HH}{\mathrm{H}_{4}}\newcommand{\Lw}{\widehat{w}}
+\newcommand{\barline}{\par\vspace{1pt}{\color{rulec}\hrule height .65pt}\vspace{3pt}}
+\newcommand{\topic}[2]{\pdfbookmark[1]{#1. #2}{sec#1}%
+  {\color{accent}\sffamily\bfseries #1}\hspace{.7em}{\fontsize{15}{19}\selectfont\bfseries #2}\par\vspace{2pt}}
+\newcommand{\key}[1]{{\color{accent}\bfseries #1}\enspace}
+\newcommand{\subt}[1]{{\color{ink}\bfseries #1}\enspace}
+\newcommand{\detail}[1]{\par\begingroup\small\color{muted}#1\par\endgroup}
+\newcommand{\src}[2]{\href{https://github.com/constantterm/gln/blob/9924a353b78b2920c20fdf585ae0e302d6206451/Challenge.lean\#L#1-L#2}{#1--#2}}
+\newcommand{\sol}[2]{\href{https://github.com/constantterm/gln/blob/9924a353b78b2920c20fdf585ae0e302d6206451/#1}{#2}}
+\newcommand{\pair}[2]{\left\langle #1,#2\right\rangle}
+\makeatletter
+\def\ps@notepage{%
+ \def\@oddhead{\small\sffamily\color{muted}ANALYTIC NUMBER THEORY\hfill MAASS\enspace /\enspace 02}%
+ \let\@evenhead\@oddhead
+ \def\@oddfoot{\small\sffamily\color{muted}2026.12.29\hfill \color{accent}\bfseries\thepage\quad\color{rulec}\rule[.45ex]{7mm}{.65pt}}%
+ \let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{notepage}\raggedbottom
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{6pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{6pt plus 1pt minus 1pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\pdfbookmark[0]{一级 Hecke--Maass 形式的非稀疏性}{top}
+{\fontsize{18}{24}\selectfont\bfseries 一级 Hecke--Maass 形式的非稀疏性\par}
+{\color{accent}\large 四倍次对称幂、正核与零素数的倒数和}\par
+\barline
+固定 $\mathrm{SL}_2(\Z)$ 上一个权为 $0$ 的非零 Hecke--Maass 尖点形式 $g$。取通常的单位归一化，$\lambda_g(1)=1$。称使 $\lambda_g(p)=0$ 的素数为零素数。本文针对\href{https://arxiv.org/pdf/1405.7671v2\#page=3}{Matomäki--Radziwiłł 在引言末尾提出的问题（第 3 页）}，不对 $g$ 取平均。
+
+\key{定理 A}在第 2 页的解析输入 $\HH$ 下，
+\[
+ \boxed{\displaystyle\sum_{\lambda_g(p)=0}\frac1p<\infty.}
+\]
+更具体地，对 $X\ge \ee^2$，
+\begin{equation}
+ \sum_{\substack{p>X\\ \lambda_g(p)=0}}\frac1p
+  \ll_g \sqrt{\frac{\log(2\log X)}{\log X}}. \tag{1}
+\end{equation}
+因而存在 $c_g>0$ 使 $\#\{n\le x:\lambda_g(n)\ne 0\}\sim c_gx$。对于每个 $A>0$，甚至有
+\begin{equation}
+  \sum_{|\lambda_g(p)|\le (\log p)^{-A}}\frac1p<\infty.\tag{2}
+\end{equation}
+这也回答了\href{https://arxiv.org/pdf/1405.7671v1\#page=5}{第一版第 5 页的第二问}：其中的 $p^{-C}$ 可取任意 $C>0$。
+
+\key{定理 B}若再加上 $\HL$，则对 $x\ge 3$、$0\le\delta\le1$ 一致有
+\begin{equation}
+ \#\{p\le x:|\lambda_g(p)|\le\delta\}
+ \ll_g \frac{\delta x}{\log x}+\frac{x^{3/4}}{\sqrt{\log x}}. \tag{3}
+\end{equation}
+\barline
+\detail{\textbf{证明范围。}定理 A 不使用零点在临界线上这一条件。它仍需四倍次对称幂的解析性质。第 8 页说明如何从匿名项目的具体声明读取两组输入。本文是可单独审阅的数学推导，未独立重放整个上游工程；随附 Lean 文件只证明第 4 页的有限系数恒等式及界。}
+\detail{\textbf{关键区别。}零素数占全部素数的比例趋于零，并不保证其倒数和收敛。这里直接估计 $X<p\le X^2$ 上的倒数和，再让 $\log X$ 逐段翻倍。}
+
+\newpage
+\topic{01}{准确的解析输入}
+写 $\lambda_g(p)=\alpha_p+\alpha_p^{-1}$，即 $\alpha_p,\alpha_p^{-1}$ 是
+$T^2-\lambda_g(p)T+1$ 的两根，按重数计算。Hecke 算子自伴，故 $\lambda_g(p)\in\R$。设谱参数为 $t$，使拉普拉斯特征值等于 $1/4+t^2$。
+
+\subt{谱参数可以取实数。}设 $\mathcal F$ 是标准基本域，$D=\{|x|\le 1/2,\ y\ge\sqrt3/2\}$。有 $\mathcal F\subset D\subset\mathcal F\cup S\mathcal F$，其中 $Sz=-1/z$：若 $z\in D$ 且 $|z|<1$，则 $|\re Sz|=|x|/(x^2+y^2)\le1/2$。记 $\|g\|_2$ 为基本域上的双曲范数。由能量共形不变、分部积分及水平方向的周期 Poincaré 不等式，
+\[
+\begin{aligned}
+ 2(1/4+t^2)\|g\|_2^2 &\ge \int_D |\nabla g|^2\dd x\dd y\\
+ &\ge 4\pi^2\int_D |g|^2\dd x\dd y\ge 3\pi^2\|g\|_2^2 .
+\end{aligned}
+\]
+这里每条水平线上的周期均值为零，且在 $D$ 内 $y^2\ge3/4$。故特征值严格大于 $1/4$，两种奇偶性都允许。
+
+\key{输入 $\HH$}对每个 $m\in4\N_{>0}$，在充分靠右的半平面定义
+\[
+\begin{aligned}
+ L_m(s)&=\prod_p\prod_{j=0}^{m}(1-\alpha_p^{m-2j}p^{-s})^{-1},\\
+ G_m(s)&=\prod_{j=0}^{m}\GR\big(s+\ii(m-2j)t\big),\qquad
+ \GR(s)=\pi^{-s/2}\Gamma(s/2).
+\end{aligned}
+\]
+假设 $\Lambda_m=G_mL_m$ 延拓为阶至多 $1$ 的整函数，且满足 $\Lambda_m(s)=\varepsilon_m\Lambda_m(1-s)$，$|\varepsilon_m|=1$。这里导子为 $1$。不假设不同 $m$ 的整函数增长常数一致，也不预设 Ramanujan 界。
+
+之所以只取 $m=4,8,12,\ldots$，是因为第 4 页的核恰好消去其余次数。对这组 $m$，无穷处的奇偶移位 $me\bmod 2$ 总是零（$e=0,1$ 分别表示偶、奇形式）。
+
+\key{附加输入 $\HL$}这些 $\Lambda_m$ 的每个零点均满足 $\re s=1/2$。只在第 7 页使用此项。$m=0$ 单独用 $L_0=\zeta$，不纳入整性假设。
+
+\newpage
+\topic{02}{实轴上的单边界}
+\key{第一步：局部根的模。}令 $D_m=-L'_m/L_m$，$D_0=-\zeta'/\zeta$。最右侧展开是绝对收敛的：例如对一级形式，$p+1$ 个 Hecke 分支给出 $|\lambda_g(p)|\le (p+1)/\sqrt p$（在 $|g|$ 的最大点代入算子即可）。令
+\[
+ b_m(p^k)=\sum_{j=0}^m\alpha_p^{(m-2j)k},\qquad
+ D_m(s)=\sum_{p,k\ge1}\frac{b_m(p^k)\log p}{p^{ks}}.
+\]
+下文 $\sum_{p,k\ge1}$ 表示遍历素数 $p$ 及正整数 $k$。两根或者共轭且模为 $1$，或者为实互逆数。前者 $|b_m|\le m+1$，后者因 $m$ 偶，各项为正。因此 $D_m+(m+1)D_0$ 的 Dirichlet 系数非负。
+
+若其收敛横坐标 $\sigma_c>1$，由 Landau 非负系数定理，实点 $\sigma_c$ 必为奇点。由于 $1/G_m$ 整，$L_m=\Lambda_m/G_m$ 整，且 $\zeta$ 在此既无零点也无极点，唯一可能的奇点是留数为负的简单极点。沿实轴从右逼近将趋于 $-\infty$，与非负性矛盾。故该级数在实 $\sigma>1$ 收敛。若有一个实根模 $q>1$，只看该素数的幂，便有 $\sum_{k\ge1}(q^m/p^\sigma)^k<\infty$，令 $\sigma\downarrow1$ 得 $q^m\le p$；再令 $m=4,8,\ldots$ 趋于无穷即矛盾。所以可选取一根，使
+\[
+ \alpha_p=\ee^{\ii\theta_p},\quad 0\le\theta_p\le\pi,\qquad
+ b_m(p^k)=U_m(\cos k\theta_p),
+\]
+其中 $U_m(\cos u)=\sum_{j=0}^m\ee^{\ii(m-2j)u}$。Euler 乘积现于 $\re s>1$ 绝对收敛且非零。
+
+\key{第二步：完成函数。}全部零点在 $0\le\re\rho\le1$。将 Hadamard 分解以 $1/2$ 为中心，把 $\rho$ 与 $1-\rho$ 配对。函数方程使线性指数因子消失（详见下页注）。实 $1<\sigma\le2$ 时有
+\[
+ \frac{\Lambda_m'}{\Lambda_m}(\sigma)=
+ \sum_\rho \frac{\sigma-\re\rho}{|\sigma-\rho|^2}\ge0.
+\]
+由 Stirling 公式，每个伽马因子的对数导数是 $O(\log(2+m|t|))$。因 $D_m=G_m'/G_m-\Lambda_m'/\Lambda_m$，得到
+\begin{equation}
+ D_m(\sigma)\le \frac{G'_m}{G_m}(\sigma)\ll_g (m+1)\log(m+2).\tag{4}
+\end{equation}
+
+\newpage
+\topic{03}{使两种非负性同时成立}
+\detail{\textbf{关于上页的配对。}记 $z=s-1/2$，中心零点重数为 $r$。按 $a=\rho-1/2$ 与 $-a$ 配对后，分解为 $\ee^{A+Bz}z^r\prod_{\{a,-a\}}(1-z^2/a^2)$。因 $\sum_{a\ne0}|a|^{-2}<\infty$，配对合法。关于 $z\mapsto-z$ 的对称性迫使 $B=0$。取对数导数及实部即得上页公式；实轴取实值由 Euler 因子和伽马因子的共轭对称性保证。}
+
+设 $M\ge1$ 为整数，写 $V_n=U_n(\cos\theta)$，并令
+\[
+ K_M(\theta)=\frac{1}{M^2}\left|\sum_{a=0}^{M-1}(-1)^a\ee^{2\ii a\theta}\right|^2,
+ \qquad B_M(\theta)=\frac{V_{M-1}^2+2\sum_{k=0}^{M-2}V_k^2}{M^2}.
+\]
+空和记为 $0$。令 $P_M=K_M+B_M$，则在所有实角上 $P_M\ge0$。令 $u=\theta-\pi/2$，则 $K_M=(\sin(Mu)/(M\sin u))^2$，在 $u=0$ 取连续值 $1$。若 $\theta\in[0,\pi]$ 且 $|2\cos\theta|\le 1/M$，由 $2|u|/\pi\le|\sin u|\le1/(2M)$ 得 $M|u|\le\pi/4$。再用 $|\sin Mu|\ge2M|u|/\pi$ 及 $|\sin u|\le|u|$，得
+\begin{equation}
+ P_M(\theta)\ge K_M(\theta)\ge 4/\pi^2.\tag{5}
+\end{equation}
+\key{关键的第二种非负性}展开后每个系数也非负，且只剩四倍次：
+\begin{equation}
+ \boxed{\displaystyle P_M(\theta)=\frac{2}{M^2}
+  \sum_{0\le 2j<M}(2M-4j-1)V_{4j}.}\tag{6}
+\end{equation}
+事实上，$2\cos(2h\theta)=V_{2h}-V_{2h-2}$（$h\ge1$），故
+\[
+ M^2 K_M=M+\sum_{h=1}^{M-1}(-1)^h(M-h)(V_{2h}-V_{2h-2}).
+\]
+于是 $V_{2r}$ 的系数为 $(-1)^r(2M-2r-1)$，$0\le r<M$。另一方面，将有限指数和相乘得 $V_k^2=\sum_{r=0}^{k}V_{2r}$。所以在 $M^2B_M$ 中，对应系数恰为 $2M-2r-1$。相加即得 (6)。
+
+\detail{原核存在负系数，不能直接套用单边界 (4)。补上 $B_M$ 后，逐点非负性允许在素数幂一侧舍掉任意项，(6) 的系数非负性则允许在对称幂一侧逐项代入上界。}
+
+\newpage
+\topic{04}{平方分段与倒数和收敛}
+令 $X\ge\ee^2$，$L=\log X$，$\sigma=1+1/L$。记 (6) 中 $V_{4j}$ 的系数为 $c_{M,j}$，于是 $0<c_{M,j}\le 4/M$。在绝对收敛区内，
+\begin{align*}
+ 0\le \sum_{p,k\ge1}\frac{\log p}{p^{k\sigma}}P_M(k\theta_p)
+ &=\sum_{0\le2j<M}c_{M,j}D_{4j}(\sigma)\\
+ &\ll_g \frac{L}{M}+M\log(2M).
+\end{align*}
+这里 $D_0(\sigma)=L+O(1)$，其余项用 (4)。不需要对 $D_m$ 的绝对值作同样估计。
+
+若 $X<p\le X^2$，则 $p^{-1/L}\ge\ee^{-2}$ 且 $\log p\ge L$。由 (5) 和所有项非负，只保留目标素数的 $k=1$ 项，得到
+\begin{equation}
+ \sum_{\substack{X<p\le X^2\\ |\lambda_g(p)|\le 1/M}}\frac1p
+  \ll_g \frac1M+\frac{M\log(2M)}{L}.\tag{7}
+\end{equation}
+对 $0\le\delta\le1$，取 $M=\big\lfloor\min\{\delta^{-1},\sqrt{L/\log(2L)}\}\big\rfloor$，约定 $1/0=+\infty$。有 $M\ge1$ 且 $\delta\le1/M$，故
+\begin{equation}
+ \sum_{\substack{X<p\le X^2\\ |\lambda_g(p)|\le\delta}}\frac1p
+ \ll_g \delta+\sqrt{\frac{\log(2L)}{L}}.\tag{8}
+\end{equation}
+
+\key{为何区间取到 $X^2$？}令 $X_j=X^{2^j}$。在 $(X_j,X_{j+1}]$ 上，$\log X_j=2^j L$。因而 (8) 的第二项在所有区间求和至多是
+\[
+ \sqrt{\frac{\log(2L)}{L}}
+ \sum_{j\ge0}2^{-j/2}\sqrt{1+j}\ll \sqrt{\frac{\log(2L)}{L}}.
+\]
+取 $\delta=0$ 即证 (1)。逐段取 $\delta_j=(2^jL)^{-A}$，第一项之和为 $O_A(L^{-A})$，即得 (2)。尤其 $p^{-C}\le(\log p)^{-A}$ 对充分大的 $p$ 成立。这里没有对固定正阈值断言倒数和收敛。\hfill$\square$
+
+\detail{同理，若 $a>1$，还可将 (2) 的阈值换成 $({\log\log p})^{-a}$（只计充分大的 $p$），因为 $\sum_{j\ge0}(\log L+j\log 2)^{-a}$ 收敛。}
+
+\newpage
+\topic{05}{从素数到全部整数}
+设 $R(n)=\ind_{\lambda_g(n)\ne0}$。由 Hecke 关系，$R$ 是乘性函数，未必完全乘性。令 $h=R*\mu$，其中 $*$ 是 Dirichlet 卷积，$\mu$ 为 Möbius 函数。于是
+\[
+ R(n)=\sum_{d\mid n}h(d),\qquad h(p^k)=R(p^k)-R(p^{k-1})\quad(k\ge1).
+\]
+因此 $|h(p)|=\ind_{\lambda_g(p)=0}$，$|h(p^k)|\le1$。由 (1) 及 $\sum_p\sum_{k\ge2}p^{-k}<\infty$ 可知 $B=\sum_d|h(d)|/d<\infty$。故
+\begin{equation}
+ c_g=\sum_{d\ge1}\frac{h(d)}d
+ =\prod_p\left[\left(1-\frac1p\right)
+   \sum_{k\ge0}\frac{R(p^k)}{p^k}\right]>0.\tag{9}
+\end{equation}
+每个因子都严格为正，且其与 $1$ 之差的绝对值可求和。不能只用零素数的乘积替代 (9)，因为某些高次幂也可能为零。
+
+\key{定量形式}记 $E_g(x)=\sum_{n\le x}R(n)-c_gx$。代入约数和并用 $|\lfloor x/d\rfloor-x/d|\le\min(1,x/d)$，得到
+\[
+ \frac{|E_g(x)|}{x}\le\frac{B}{\sqrt x}+\sum_{d>\sqrt x}\frac{|h(d)|}{d}.
+\]
+令 $Y=\sqrt x$。对 $d>Y$，有 $1\le\sum_{p^k\parallel d}\min(1,k\log p/\log Y)$，此处 $k\ge1$。写 $d=p^k b$，$(p,b)=1$，由乘性先对 $b$ 求和，得尾和至多为
+\[
+ B\left(\sum_{\substack{p>Y\\\lambda_g(p)=0}}\frac1p+
+ \frac1{\log Y}\sum_{\substack{p\le Y\\\lambda_g(p)=0}}\frac{\log p}{p}
+ +\frac1{\log Y}\sum_p\sum_{k\ge2}\frac{k\log p}{p^k}\right).
+\]
+第一项用 (1)，末项为 $O(1/\log Y)$。中间一项直接用上页首式（$X=Y$，取 $\delta=0$ 对应的 $M$）：此时 $p^{-1/\log Y}\ge\ee^{-1}$。综上，
+\[
+ \boxed{\displaystyle \#\{n\le x:\lambda_g(n)\ne0\}
+  = c_gx+O_g\!\left(x\sqrt{\frac{\log(2\log x)}{\log x}}\right).}
+\]
+\detail{若再用 (3)，任取 $3/4<\beta<1$，有 $\sum_d|h(d)|d^{-\beta}<\infty$：素数项由 (3) 分段，高幂项由 $2\beta>1$ 控制。再用 $\min(1,x/d)\le(x/d)^\beta$，即得 $E_g(x)=O_{g,\beta}(x^\beta)$。}
+
+\newpage
+\topic{06}{加入临界线条件后的计数界}
+\begingroup\small
+假设 $\HL$。取非负 $w\in C_c^\infty((1/2,3))$，在 $[1,2]$ 上 $w\ge1$。写 $\Lw(s)=\int_0^\infty w(v)v^s\dd v/v$，$X\ge3$。对 $m=4,8,\ldots$，有
+\begin{equation}
+ S_m(X):=\sum_{p,k\ge1} b_m(p^k)\log p\ w(p^k/X)
+ \ll_{g,w} \sqrt X(m+1)\log(m+2).\tag{10}
+\end{equation}
+以下证明常数不依赖 $m$。记零点为 $1/2+\ii\gamma$，按重数计。将第 3 页零点公式用于 $\sigma=2$，并用 $|D_m(2)|\ll m+1$，得
+\[
+ \sum_\gamma(1+\gamma^2)^{-1}\ll \frac{\Lambda_m'}{\Lambda_m}(2)
+ \ll_g(m+1)\log(m+2).
+\]
+由 Mellin 反演，$S_m(X)$ 是 $D_m(s)\Lw(s)X^s$ 在 $\re s=2$ 的积分（乘 $1/(2\pi\ii)$）。拆成 $D_m=G'_m/G_m-\Lambda'_m/\Lambda_m$。伽马项无极点地移到 $\re s=1/2$；对 $1/2\le\re s\le2$，其对数导数为 $O_g((m+1)\log(m+2+|\im s|))$，故由 $\Lw$ 快速衰减得 (10) 的界。
+
+对零点项不移线。写 $z=s-1/2$，配对后每对的贡献为 $2z/(z^2+\gamma^2)$，在 $\re s=2$ 上其模为 $O((1+|\im s|^2)/(1+\gamma^2))$：分 $|\gamma|>2|z|$ 与其余情形即可。中心零点另取 $1/z$。因此配对后可逐对积分。对每个 $\rho=1/2+\ii\gamma$，
+\[
+ \frac{1}{2\pi\ii}\int_{(2)}\frac{\Lw(s)X^s}{s-\rho}\dd s
+ =\int_1^\infty y^\rho w(y/X)\frac{\dd y}{y}=X^\rho\Lw(\rho).
+\]
+第一步用 $1/(s-\rho)=\int_1^\infty y^{\rho-s}\dd y/y$，第二步用支集。由上面的零点和及 $|\Lw(\rho)|\ll_w(1+\gamma^2)^{-1}$，(10) 得证。
+
+取 $b_0=1$，Chebyshev 界给 $S_0(X)\ll_w X$。以 $w(p^k/X)\log p$ 对 (6) 求和，由 (5)、(10) 及非负性，对 $M\delta\le1$ 得
+\[
+ \log X\,\#\{X<p\le2X:|\lambda_g(p)|\le\delta\}
+ \ll_g X/M+\sqrt X M\log(2M).
+\]
+取 $M\asymp\min(\delta^{-1},X^{1/4}/\sqrt{\log X})$（向下取整），按二倍区间求和得 (3)。特别地，零素数倒数尾和为 $O_g(X^{-1/4}/\sqrt{\log X})$。\hfill$\square$
+\endgroup
+
+\newpage
+\topic{07}{上游声明与文献核对}
+\begingroup\small
+\key{具体取用哪个定理？}固定\href{https://github.com/constantterm/gln/tree/9924a353b78b2920c20fdf585ae0e302d6206451}{匿名项目 constantterm/gln，提交 9924a35}。下列行号链接指向这一版本的比较用声明。解答的入口为\sol{Results/Main.lean\#L152-L155}{主文件第 152--155 行}。不必把项目中所有宏大结论当作前提。
+
+\subt{1. 从经典形式出发。}在\src{20454}{20506} 取 $N=1$、平凡特征、$\kappa=\texttt{maass}\ t$。此时素数算子为 $p^{-1/2}(g(pz)+\sum_{a=0}^{p-1}g((z+a)/p))$。这里使用通常平滑、有适度增长、常数项为零的 Maass 尖点形式，正是该声明的输入。
+
+\subt{2. 取得全部对称幂。}\src{37647}{37648} 的第二个合取项是 \texttt{MaassFormsAdelic.Result}，并不限制特征值等于 $1/4$。其 \texttt{oldforms} 字段（\src{25007}{25012}）给出 \texttt{IsSource}（\src{24986}{24998}）。由 $M\mid1$ 得源级别 $M=1$，全部素数处特征值相同。\texttt{adelic} 给出的 $\rho$ 满足 $\forall\rho',\ \texttt{Attached}(\rho')\leftrightarrow\rho'=\rho$；取 $\rho'=\rho$。因 $1$ 平方自由且特征平凡，\src{20569}{20579} 的 \texttt{squarefree} 对每个 $m\ge1$ 都给出同一 $\Lambda_m$ 的 \texttt{IsCompletion} 与 \texttt{Complete}。
+
+\subt{3. 翻译解析性质。}\src{19924}{19931}、\src{4087}{4088} 给出整性、阶至多 $1$ 及 $\HL$；\src{20512}{20515} 给出函数方程和 $\re s>2$ 的 Euler 乘积（只用充分靠右部分）。关于实轴的共轭对称性将方程化为第 2 页形式。\src{20473}{20478} 的伽马移位在 $4\mid m$ 时为 $\ii(m-2j)t$，导子为 $1^m$。\src{19684}{19686} 的对称幂按\href{https://github.com/leanprover-community/mathlib4/blob/d13f23b723b8a846827a245b89c10fc7d3f11612/Mathlib/Data/Multiset/Fintype.lean}{重数枚举}两根，重根也不例外。
+
+\barline
+\subt{复核范围。}\href{https://math.mit.edu/~drew/gln/}{Sutherland 的独立验证记录}（2026-12-29 06:34 UTC 快照）显示 4 项通过、2 项运行中、2 项因容量无判定，其中 con-leche 的声明比对已通过。此处读取的声明和清单校验值与记录吻合。上游形式检查、经典语义解读和本文推导是三个不同层次。
+
+\subt{方法先例。}\href{https://users.wfu.edu/rouseja/cv/atkinserre.pdf\#page=4}{Rouse，定理 1.3} 在对称幂自守及 RH 下研究小值；\href{https://arxiv.org/html/1305.5283v4\#S3}{Rouse--Thorner，§3} 给出全纯形式的平滑素数计数方法。\href{https://arxiv.org/pdf/1308.6606v2\#page=12}{Luca--Radziwiłł--Shparlinski，引理 6} 从有效等分布控制小值倒数和。本文的定理 A 只用单边实轴界和 (6)，不需一致素数定理或无零区；不据此主张优先权。
+
+\subt{随附核验证。}用 Lean 4.12.0 执行 \texttt{lean Fejer4.lean}。令 $z=\ee^{2\ii\theta}$，程序在乘去 $M^2$ 后核对 (6) 两侧 $z^k$ 的整数系数，对所有 $M,k\ge0$ 成立；负频率由对称性给出。这不包含解析延拓、零点或极限论证。
+\endgroup
+\end{document}

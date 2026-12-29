@@ -1,0 +1,393 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Conditional non-lacunarity of level-one Hecke--Maass cusp forms},pdfauthor={Zhou Xinyi}}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\C}{\mathbb C}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\GR}{\Gamma_{\R}}
+\newcommand{\Hfour}{\mathrm{H}_4}
+\newcommand{\Hline}{\mathrm{H}_{\mathrm{line}}}
+\newcommand{\src}[2]{\href{https://github.com/constantterm/gln/blob/9924a353b78b2920c20fdf585ae0e302d6206451/Challenge.lean\#L#1-L#2}{lines #1--#2}}
+\allowdisplaybreaks[2]
+\setlength{\emergencystretch}{2em}
+\title[Conditional non-lacunarity of Hecke--Maass forms]{Conditional non-lacunarity of level-one Hecke--Maass cusp forms via positive symmetric-power kernels}
+\author{Zhou Xinyi}
+\address{Nanjing University, Nanjing, China}
+\subjclass[2020]{Primary 11F30, 11F37; Secondary 11M41, 11N25}
+\keywords{Hecke--Maass cusp forms, non-lacunarity, symmetric-power $L$-functions, Hecke eigenvalues, positive kernels}
+\date{}
+\begin{document}
+\begin{abstract}
+Let $g$ be a fixed Hecke--Maass cusp form for $\mathrm{SL}_2(\Z)$, with normalized Hecke eigenvalues $\lambda_g(n)$. Assuming the expected entire continuation of order at most one and functional equations for the completed symmetric-power $L$-functions with indices divisible by four, we prove that the sum of reciprocals of primes $p$ for which $\lambda_g(p)=0$ converges, with a tail of order $O_g(\sqrt{\log(2\log X)/\log X})$. More generally, the reciprocal sum over primes satisfying $|\lambda_g(p)|\leq(\log p)^{-A}$ converges for every $A>0$. Consequently, the nonzero Hecke coefficients have positive natural density, with a quantitative error term. The argument constructs a nonnegative trigonometric kernel whose expansion in the characters of symmetric powers has nonnegative coefficients supported only on indices divisible by four. This permits the use of one-sided estimates for logarithmic derivatives on the real axis, without a zero-free region or a critical-line hypothesis. Under the additional assumption that all zeros of the relevant completed functions lie on the critical line, we obtain the uniform bound $O_g(\delta x/\log x+x^{3/4}/\sqrt{\log x})$ for the number of primes $p\leq x$ with $|\lambda_g(p)|\leq\delta$, for $0\leq\delta\leq1$.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Let $g$ be a nonzero weight-zero Hecke--Maass cusp form for the full modular group, and write $\lambda_g(n)$ for its normalized Hecke eigenvalues, with $\lambda_g(1)=1$. A question raised by Matom\"aki and Radziwi\l\l\ in their work on sign changes of Hecke eigenvalues \cite{MR} is whether the coefficients of a Maass form are non-lacunary, in the sense that their support has positive natural density. A sufficient condition is the convergence of
+\[
+ \sum_{\substack{p\ \mathrm{prime}\\ \lambda_g(p)=0}}\frac1p.
+\]
+A density-zero estimate for the set of such primes alone does not imply this convergence. The purpose of the present paper is to establish the reciprocal-sum estimate under explicit symmetric-power hypotheses for a fixed form, without averaging over the spectrum.
+
+Related small-eigenvalue problems have been studied through symmetric-power $L$-functions and effective Sato--Tate estimates. Rouse \cite{Rouse} treats Atkin--Serre-type questions under symmetric-power automorphy and a Riemann hypothesis; Rouse and Thorner \cite{RT} employ smooth prime-counting estimates for holomorphic forms. Luca, Radziwi\l\l\ and Shparlinski \cite{LRS} use effective equidistribution to control reciprocal sums associated with small coefficients. The distinction here is that the primary result relies only on a one-sided real-axis bound and a kernel with two forms of positivity. No claim of priority over related estimates is made.
+
+We first specify the analytic hypotheses. At each prime $p$, let $\alpha_p,\alpha_p^{-1}$ be the roots, counted with multiplicity, of
+\[
+ T^2-\lambda_g(p)T+1.
+\]
+Write the Laplace eigenvalue of $g$ as $1/4+t^2$. The parameter $t$ can be taken real (Lemma~\ref{lem:spectral}). For each positive integer $m$ divisible by four, define
+\begin{align}
+ L_m(s)&=\prod_p\prod_{j=0}^m(1-\alpha_p^{m-2j}p^{-s})^{-1},\\
+ G_m(s)&=\prod_{j=0}^m\GR(s+\ii(m-2j)t),\\
+ \Lambda_m(s)&=G_m(s)L_m(s),\\
+ \GR(s)&=\pi^{-s/2}\Gamma(s/2).
+\end{align}
+Initially the Euler product is defined in a sufficiently far right half-plane. Its conductor is one; the archimedean parity shift vanishes for $4\mid m$ for either parity of $g$.
+
+\medskip
+\noindent\textbf{Hypothesis $\Hfour$.}
+For every positive integer $m$ divisible by four, the completed function $\Lambda_m$ extends to an entire function of order at most one and satisfies
+\[
+ \Lambda_m(s)=\varepsilon_m\Lambda_m(1-s),
+ \qquad |\varepsilon_m|=1.
+\]
+No uniformity in the constants governing the growth of these entire functions is assumed. In particular, the Ramanujan bound is not an additional hypothesis.
+
+\medskip
+\noindent\textbf{Hypothesis $\Hline$.}
+For each such $m$, every zero of $\Lambda_m$ has real part $1/2$.
+
+\medskip
+The degree-zero function is $L_0(s)=\zeta(s)$, which is treated separately.
+
+\begin{theorem}\label{thm:main}
+Assume $\Hfour$. For every $X\geq e^2$ and $0\leq\delta\leq1$,
+\begin{equation}\label{eq:block}
+ \sum_{\substack{X<p\leq X^2\\|\lambda_g(p)|\leq\delta}}\frac1p
+ \ll_g \delta+\sqrt{\frac{\log(2\log X)}{\log X}}.
+\end{equation}
+In particular,
+\begin{equation}\label{eq:tail}
+ \sum_{\substack{p>X\\\lambda_g(p)=0}}\frac1p
+ \ll_g\sqrt{\frac{\log(2\log X)}{\log X}},
+\end{equation}
+and, for every $A>0$,
+\begin{equation}\label{eq:small}
+ \sum_{\substack{p\\|\lambda_g(p)|\leq(\log p)^{-A}}}\frac1p<\infty.
+\end{equation}
+Moreover, there is a constant $c_g>0$ such that, as $x\to\infty$,
+\begin{equation}\label{eq:density}
+ \#\{n\leq x:\lambda_g(n)\ne0\}
+ =c_gx+O_g\left(x\sqrt{\frac{\log(2\log x)}{\log x}}\right).
+\end{equation}
+\end{theorem}
+
+In particular, the convergence in \eqref{eq:small} also holds with $(\log p)^{-A}$ replaced by $p^{-C}$ for any $C>0$. This addresses the small-value question in the first version of \cite{MR}, under the stated hypothesis.
+
+\begin{theorem}\label{thm:grh}
+Assume $\Hfour$ and $\Hline$. Uniformly for $x\geq3$ and $0\leq\delta\leq1$,
+\begin{equation}\label{eq:count}
+ \#\{p\leq x:|\lambda_g(p)|\leq\delta\}
+ \ll_g \frac{\delta x}{\log x}+\frac{x^{3/4}}{\sqrt{\log x}}.
+\end{equation}
+Consequently, for $X\geq3$,
+\[
+ \sum_{\substack{p>X\\\lambda_g(p)=0}}\frac1p
+ \ll_g X^{-1/4}(\log X)^{-1/2}.
+\]
+For each $3/4<\beta<1$, the error in \eqref{eq:density} can be replaced by $O_{g,\beta}(x^\beta)$.
+\end{theorem}
+
+The proof proceeds by establishing a uniform one-sided estimate for the logarithmic derivatives of the symmetric powers, constructing the positive kernel, and applying it on intervals $(X,X^2]$. The critical-line estimate is obtained separately from a smoothed explicit formula.
+
+\section{Analytic preliminaries}
+
+\begin{lemma}\label{lem:spectral}
+The spectral parameter $t$ of a weight-zero level-one Maass cusp form can be chosen real.
+\end{lemma}
+\begin{proof}
+Let $\mathcal F$ be the standard fundamental domain and put
+\[
+ D=\{x+\ii y: |x|\leq1/2,\ y\geq\sqrt3/2\}.
+\]
+If $S z=-1/z$, then $\mathcal F\subset D\subset\mathcal F\cup S\mathcal F$: for $z\in D$ with $|z|<1$, one has $|\Re(Sz)|=|x|/(x^2+y^2)\leq1/2$ and $|Sz|>1$. Let $\|g\|_2$ denote the hyperbolic $L^2$ norm over $\mathcal F$. Conformal invariance of the Dirichlet energy, integration by parts, and the periodic Poincar\'e inequality along horizontal lines imply
+\begin{align*}
+ 2(1/4+t^2)\|g\|_2^2
+ &\geq\int_D|\nabla g|^2\dd x\dd y\\
+ &\geq4\pi^2\int_D|g|^2\dd x\dd y
+ \geq3\pi^2\|g\|_2^2.
+\end{align*}
+The last two inequalities use the vanishing constant Fourier coefficient of $g$ on each horizontal line and $y^2\geq3/4$ on $D$. Thus the eigenvalue is strictly greater than $1/4$.
+\end{proof}
+
+Set $D_m(s)=-L_m'(s)/L_m(s)$, including $D_0=-\zeta'/\zeta$. Write
+\[
+ b_m(p^k)=\sum_{j=0}^m\alpha_p^{(m-2j)k}.
+\]
+In a sufficiently far right half-plane,
+\begin{equation}\label{eq:dirichlet}
+ D_m(s)=\sum_p\sum_{k\geq1}\frac{b_m(p^k)\log p}{p^{ks}}.
+\end{equation}
+For example, the $p+1$ branches of the normalized Hecke operator yield the crude inequality $|\lambda_g(p)|\leq(p+1)/\sqrt p$, by evaluating the eigenvalue equation at a maximum of $|g|$.
+
+\begin{lemma}\label{lem:ramanujan}
+Under $\Hfour$, all local parameters satisfy $|\alpha_p|=1$. Thus there are angles $\theta_p\in[0,\pi]$ such that
+\[
+ \lambda_g(p)=2\cos\theta_p,\qquad
+ b_m(p^k)=U_m(\cos(k\theta_p)),
+\]
+where $U_m$ is the Chebyshev polynomial of the second kind.
+\end{lemma}
+\begin{proof}
+The Hecke operators are self-adjoint, so $\lambda_g(p)$ is real. The two roots at $p$ are either conjugate and of modulus one, or real and reciprocal. In the first case $|b_m(p^k)|\leq m+1$; in the second, each term defining $b_m(p^k)$ is positive for even $m$. Consequently the Dirichlet series of $D_m+(m+1)D_0$ has nonnegative coefficients.
+
+Suppose its abscissa of convergence $\sigma_c$ were larger than one. Landau's theorem for Dirichlet series with nonnegative coefficients would then imply a singularity at the real point $\sigma_c$. Since $1/G_m$ is entire and $\Lambda_m$ is entire by hypothesis, $L_m$ is entire. Moreover, $\zeta$ has neither zeros nor poles at real points greater than one. The only possible singularity of the indicated logarithmic derivative is therefore a simple pole with negative residue, arising from a zero of $L_m$. Approaching $\sigma_c$ from the right along the real axis would force the sum to tend to $-\infty$, contradicting its nonnegativity. Thus the series converges for every real $\sigma>1$.
+
+If a real root at a fixed prime had modulus $q>1$, restricting this nonnegative series to powers of that prime gives convergence of $\sum_{k\geq1}(q^m/p^\sigma)^k$. Letting $\sigma\downarrow1$ yields $q^m\leq p$ for every $m$ divisible by four. Letting $m$ tend to infinity gives a contradiction. The asserted parametrization follows, together with the identity
+\[
+ U_m(\cos u)=\sum_{j=0}^m e^{\ii(m-2j)u}.
+\]
+\end{proof}
+
+\begin{lemma}\label{lem:logder}
+Assume $\Hfour$. Uniformly for positive $m$ divisible by four and real $1<\sigma\leq2$,
+\begin{equation}\label{eq:onesided}
+ D_m(\sigma)\leq \frac{G_m'}{G_m}(\sigma)
+ \ll_g(m+1)\log(m+2).
+\end{equation}
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:ramanujan}, the Euler product converges absolutely and is nonzero for $\Re s>1$. The functional equation places all zeros of $\Lambda_m$ in the closed critical strip. Apply Hadamard factorization with center $1/2$. Writing $z=s-1/2$ and denoting the multiplicity at the center by $r$, the functional equation pairs a noncentral zero $a=\rho-1/2$ with $-a$. The factorization takes the form
+\[
+ \Lambda_m(1/2+z)=e^{A+Bz}z^r\prod_{\{a,-a\}}(1-z^2/a^2).
+\]
+The pairing is legitimate since $\sum_{a\ne0}|a|^{-2}<\infty$, and the functional equation forces $B=0$. Taking logarithmic derivatives on the real axis, using conjugation symmetry, gives
+\begin{equation}\label{eq:zeros}
+ \frac{\Lambda_m'}{\Lambda_m}(\sigma)
+ =\sum_\rho\frac{\sigma-\Re\rho}{|\sigma-\rho|^2}\geq0,
+ \qquad \sigma>1.
+\end{equation}
+Each gamma factor contributes $O(\log(2+m|t|))$ to its logarithmic derivative for $1<\sigma\leq2$, by Stirling's formula and boundedness on compact subsets away from poles. Since $D_m=G_m'/G_m-\Lambda_m'/\Lambda_m$, \eqref{eq:onesided} follows. The bound requires no uniform Hadamard growth constant and is only one-sided.
+\end{proof}
+
+\section{A positive kernel supported on fourth-multiple symmetric powers}
+
+For an integer $M\geq1$ and real $\theta$, write $V_n=U_n(\cos\theta)$, and define
+\begin{align*}
+ K_M(\theta)&=\frac1{M^2}\left|\sum_{a=0}^{M-1}(-1)^ae^{2\ii a\theta}\right|^2,\\
+ B_M(\theta)&=\frac1{M^2}\left(V_{M-1}^2+2\sum_{k=0}^{M-2}V_k^2\right),\\
+ P_M(\theta)&=K_M(\theta)+B_M(\theta).
+\end{align*}
+An empty sum is interpreted as zero.
+
+\begin{lemma}\label{lem:kernel}
+For every $M\geq1$, $P_M$ is nonnegative on the real line, and
+\begin{equation}\label{eq:kernel}
+ P_M(\theta)=\frac{2}{M^2}\sum_{0\leq 2j<M}(2M-4j-1)U_{4j}(\cos\theta).
+\end{equation}
+All coefficients in this expansion are positive and at most $4/M$. Further, if $\theta\in[0,\pi]$ and $|2\cos\theta|\leq M^{-1}$, then
+\begin{equation}\label{eq:lower}
+ P_M(\theta)\geq 4/\pi^2.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Pointwise nonnegativity is immediate from the definitions. Put $u=\theta-\pi/2$. The finite geometric sum gives
+\[
+ K_M(\theta)=\left(\frac{\sin(Mu)}{M\sin u}\right)^2
+\]
+with the limiting value at $u=0$. Under the small-value condition, $|\sin u|\leq1/(2M)$. The inequality $2|u|/\pi\leq|\sin u|$ on $[-\pi/2,\pi/2]$ implies $M|u|\leq\pi/4$. Using $|\sin(Mu)|\geq2M|u|/\pi$ and $|\sin u|\leq|u|$ yields \eqref{eq:lower}.
+
+To prove the expansion, use $2\cos(2h\theta)=V_{2h}-V_{2h-2}$ to write
+\[
+ M^2 K_M=M+\sum_{h=1}^{M-1}(-1)^h(M-h)(V_{2h}-V_{2h-2}).
+\]
+The coefficient of $V_{2r}$ is $(-1)^r(2M-2r-1)$ for $0\leq r<M$. On the other hand, multiplying the finite exponential sums for $V_k$ gives $V_k^2=\sum_{r=0}^k V_{2r}$. Thus the coefficient of $V_{2r}$ in $M^2B_M$ equals $2M-2r-1$. Adding the two expressions cancels the odd values of $r$ and doubles the even ones, giving \eqref{eq:kernel}.
+\end{proof}
+
+The correction term $B_M$ is important: the initial Fej\'er-type kernel has coefficients of alternating sign in the symmetric-power basis. The nonnegativity of $P_M$ permits the removal of unwanted prime-power terms, whereas positivity of its expansion permits the termwise application of the one-sided estimate in Lemma~\ref{lem:logder}.
+
+\section{Reciprocal sums over primes}
+
+Assume $\Hfour$. Take $X\geq e^2$, set $L=\log X$, and put $\sigma=1+L^{-1}$. Denote the coefficients in \eqref{eq:kernel} by $c_{M,j}$. Using absolute convergence, \eqref{eq:dirichlet}, and Lemma~\ref{lem:logder}, we obtain
+\begin{align}
+ 0\leq\sum_p\sum_{k\geq1}\frac{\log p}{p^{k\sigma}}P_M(k\theta_p)
+ &=\sum_{0\leq2j<M}c_{M,j}D_{4j}(\sigma)\notag\\
+ &\ll_g \frac{L}{M}+M\log(2M).
+ \label{eq:weighted}
+\end{align}
+Here $D_0(\sigma)=L+O(1)$ and $0<c_{M,j}\leq4/M$. Note that no two-sided estimate for $D_m$ is required.
+
+If $X<p\leq X^2$, then $p^{-1/L}\geq e^{-2}$ and $\log p\geq L$. Retaining only the terms with $k=1$ and $|\lambda_g(p)|\leq M^{-1}$ in \eqref{eq:weighted}, Lemma~\ref{lem:kernel} yields
+\begin{equation}\label{eq:recipM}
+ \sum_{\substack{X<p\leq X^2\\|\lambda_g(p)|\leq M^{-1}}}\frac1p
+ \ll_g M^{-1}+\frac{M\log(2M)}{L}.
+\end{equation}
+For $0\leq\delta\leq1$, choose
+\[
+ M=\left\lfloor\min\left\{\delta^{-1},
+ \sqrt{\frac{L}{\log(2L)}}\right\}\right\rfloor,
+\]
+with $\delta^{-1}=+\infty$ when $\delta=0$. This choice is at least one, satisfies $\delta\leq M^{-1}$, and proves \eqref{eq:block}.
+
+To deduce convergence rather than merely a density-zero estimate, take $X_j=X^{2^j}$ for $j\geq0$. Since $\log X_j=2^jL$, the sum of the error terms in \eqref{eq:block} on intervals $(X_j,X_{j+1}]$ is bounded by
+\[
+ \sqrt{\frac{\log(2L)}{L}}
+ \sum_{j\geq0}2^{-j/2}\sqrt{1+j}
+ \ll\sqrt{\frac{\log(2L)}{L}}.
+\]
+With $\delta=0$, this gives \eqref{eq:tail}. With $\delta_j=(2^jL)^{-A}$, every prime in the $j$th interval satisfying $|\lambda_g(p)|\leq(\log p)^{-A}$ is counted, and $\sum_{j\geq0}\delta_j\ll_A L^{-A}$. This proves \eqref{eq:small}.
+
+\begin{remark}
+The same argument establishes convergence when $(\log p)^{-A}$ is replaced by $(\log\log p)^{-a}$, for any $a>1$ and all sufficiently large $p$: the relevant series is $\sum_{j\geq0}(\log L+j\log 2)^{-a}$. There is no assertion of reciprocal-sum convergence for a fixed positive threshold.
+\end{remark}
+
+\section{Natural density of nonzero coefficients}
+
+Define the multiplicative function $R(n)=\mathbf1_{\{\lambda_g(n)\ne0\}}$ and let $h=R*\mu$, where $*$ denotes Dirichlet convolution and $\mu$ is the M\"obius function. The Hecke relations ensure multiplicativity (not necessarily complete multiplicativity). We have
+\[
+ R(n)=\sum_{d\mid n}h(d),\qquad h(p^k)=R(p^k)-R(p^{k-1}).
+\]
+In particular, $|h(p)|=\mathbf1_{\{\lambda_g(p)=0\}}$ and $|h(p^k)|\leq1$. By \eqref{eq:tail} and convergence of $\sum_p\sum_{k\geq2}p^{-k}$, the quantity $B=\sum_{d\geq1}|h(d)|/d$ is finite. Hence
+\begin{equation}\label{eq:constant}
+ c_g=\sum_{d\geq1}\frac{h(d)}d
+ =\prod_p\left(1-\frac1p\right)
+ \left(\sum_{k\geq0}\frac{R(p^k)}{p^k}\right)>0.
+\end{equation}
+Every local factor is positive, and the absolute deviations of the factors from one are summable. The higher prime powers are essential to this expression; it is not simply a product over primes with vanishing eigenvalue.
+
+Let $E_g(x)=\sum_{n\leq x}R(n)-c_gx$. The divisor-sum representation and the inequality $|\lfloor x/d\rfloor-x/d|\leq\min(1,x/d)$ imply
+\begin{equation}\label{eq:error}
+ \frac{|E_g(x)|}{x}\leq\frac{B}{\sqrt{x}}+
+ \sum_{d>\sqrt{x}}\frac{|h(d)|}{d}.
+\end{equation}
+Put $Y=\sqrt x$. For $d>Y$, the sum
+$\sum_{p^k\parallel d}\min(1,k\log p/\log Y)$ is at least one. Multiplicativity of $|h|$, with $d=p^kb$ and $(p,b)=1$, bounds the tail in \eqref{eq:error} by
+\begin{align*}
+ B\bigg(&\sum_{\substack{p>Y\\\lambda_g(p)=0}}\frac1p+
+ \frac1{\log Y}\sum_{\substack{p\leq Y\\\lambda_g(p)=0}}\frac{\log p}{p}
+ +\frac1{\log Y}\sum_p\sum_{k\geq2}\frac{k\log p}{p^k}\bigg).
+\end{align*}
+The first term is controlled by \eqref{eq:tail}, and the third is $O(1/\log Y)$. For the second, apply \eqref{eq:weighted} with $X=Y$ and the choice of $M$ corresponding to $\delta=0$. For $p\leq Y$, the factor $p^{-1/\log Y}$ is at least $e^{-1}$, and \eqref{eq:lower} holds at each vanishing eigenvalue. Dividing by $\log Y$ gives the same bound as for the first term. Inserting these estimates into \eqref{eq:error} establishes \eqref{eq:density}, completing the proof of Theorem~\ref{thm:main}.
+
+\section{A smoothed prime count under the critical-line hypothesis}
+
+Assume henceforth both $\Hfour$ and $\Hline$. Fix a nonnegative function $w\in C_c^\infty((1/2,3))$ with $w\geq1$ on $[1,2]$, and write its Mellin transform as
+\[
+ \widehat w(s)=\int_0^\infty w(v)v^s\frac{\dd v}{v}.
+\]
+
+\begin{lemma}\label{lem:smooth}
+Uniformly for $X\geq3$ and positive $m$ divisible by four,
+\begin{equation}\label{eq:smoothed}
+ S_m(X):=\sum_p\sum_{k\geq1} b_m(p^k)\log p\,w(p^k/X)
+ \ll_{g,w}\sqrt X(m+1)\log(m+2).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write the zeros of $\Lambda_m$ as $1/2+\ii\gamma$, counted with multiplicity. From \eqref{eq:zeros} at $\sigma=2$ and $|D_m(2)|\ll m+1$, we have
+\begin{equation}\label{eq:zerosum}
+ \sum_\gamma(1+\gamma^2)^{-1}
+ \ll \frac{\Lambda_m'}{\Lambda_m}(2)
+ \ll_g(m+1)\log(m+2).
+\end{equation}
+Mellin inversion gives
+\[
+ S_m(X)=\frac1{2\pi\ii}\int_{(2)}D_m(s)\widehat w(s)X^s\dd s,
+\]
+where $(2)$ denotes the vertical line of real part two. Split $D_m$ into $G_m'/G_m-\Lambda_m'/\Lambda_m$. The integral of the gamma contribution can be shifted without poles to $\Re s=1/2$. In the intervening strip its logarithmic derivative is $O_g((m+1)\log(m+2+|\Im s|))$. Rapid decay of $\widehat w$ on vertical strips therefore bounds this contribution by the right-hand side of \eqref{eq:smoothed}.
+
+For the zero contribution, keep the original line of integration. The centered Hadamard factorization pairs $\gamma$ and $-\gamma$, giving $2z/(z^2+\gamma^2)$ with $z=s-1/2$. On $\Re s=2$ this expression is
+\[
+ O\left(\frac{1+|\Im s|^2}{1+\gamma^2}\right);
+\]
+this follows by separating $|\gamma|>2|z|$ from its complement and using $\Re z=3/2$. A central zero contributes $1/z$ for each unit of multiplicity. Thus \eqref{eq:zerosum} and rapid decay justify integration term by term over paired zeros. For each zero $\rho$,
+\begin{align*}
+ \frac1{2\pi\ii}\int_{(2)}\frac{\widehat w(s)X^s}{s-\rho}\dd s
+ &=\int_1^\infty y^\rho w(y/X)\frac{\dd y}{y}\\
+ &=X^\rho\widehat w(\rho).
+\end{align*}
+The first equality follows from the integral representation of $(s-\rho)^{-1}$ and Mellin inversion; the second uses the support of $w$ and $X\geq3$. Since $|X^\rho|=\sqrt X$ and $|\widehat w(\rho)|\ll_w(1+\gamma^2)^{-1}$, \eqref{eq:zerosum} proves the required bound.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:grh}]
+With $b_0=1$, Chebyshev's estimate yields $S_0(X)\ll_w X$. Multiply the expansion \eqref{eq:kernel} by $w(p^k/X)\log p$ and sum over prime powers. Nonnegativity and \eqref{eq:lower}, together with Lemma~\ref{lem:smooth}, imply that whenever $M\delta\leq1$,
+\[
+ \log X\,\#\{X<p\leq2X:|\lambda_g(p)|\leq\delta\}
+ \ll_g X/M+\sqrt X\,M\log(2M).
+\]
+Choose $M=\lfloor\min\{\delta^{-1},X^{1/4}/\sqrt{\log X}\}\rfloor$, using the same convention when $\delta=0$. This gives
+\[
+ \#\{X<p\leq2X:|\lambda_g(p)|\leq\delta\}
+ \ll_g \frac{\delta X}{\log X}+\frac{X^{3/4}}{\sqrt{\log X}}.
+\]
+Summing over dyadic intervals proves \eqref{eq:count}, absorbing finitely many small primes into the implied constant. With $\delta=0$, summing over dyadic intervals above $X$, after division by their lower endpoints, gives the reciprocal-tail estimate stated in the theorem.
+
+Finally, for $3/4<\beta<1$, the prime estimate implies $\sum_p |h(p)|p^{-\beta}<\infty$, while $\sum_p\sum_{k\geq2}p^{-k\beta}<\infty$. Multiplicativity thus gives $\sum_d |h(d)|d^{-\beta}<\infty$. Applying $\min(1,x/d)\leq(x/d)^\beta$ to the divisor-sum error yields $E_g(x)=O_{g,\beta}(x^\beta)$.
+\end{proof}
+
+\section{Scope of the analytic assumptions and formal verification}
+
+The results above are conditional on the explicit analytic hypotheses of Section~1. For reproducibility, we record the correspondence proposed in the original research notes between those hypotheses and the formal declarations of the anonymous project \texttt{constantterm/gln} \cite{GLN}, restricted to commit \texttt{9924a35}. Unless otherwise noted, the line references below are to the file \texttt{Challenge.lean}. These references describe the intended analytic input and do not constitute an independent verification of it.
+
+\begin{enumerate}
+ \item \emph{Classical input.} In \src{20454}{20506}, take level $N=1$, trivial character, and $\kappa=\texttt{maass}\ t$. The normalized prime Hecke operator is $p^{-1/2}(g(pz)+\sum_{a=0}^{p-1}g((z+a)/p))$.
+ \item \emph{Symmetric powers.} The declaration \texttt{MaassFormsAdelic.Result} occurs as the second conjunct of \src{37647}{37648}. Its \texttt{oldforms} field (\src{25007}{25012}) supplies an \texttt{IsSource} (\src{24986}{24998}); the source level must be one since it divides one. The \texttt{adelic} field identifies the attached representation. The \texttt{squarefree} field in \src{20569}{20579}, specialized to trivial character and level one, is the proposed source of \texttt{IsCompletion} and \texttt{Complete} for each symmetric power.
+ \item \emph{Analytic translation.} In \texttt{Challenge.lean}, the relevant declarations for entireness, order at most one, and the critical-line condition are \src{19924}{19931} and \src{4087}{4088}; those for the functional equation and Euler product are \src{20512}{20515}. The gamma shifts in \src{20473}{20478} reduce to $\ii(m-2j)t$ when $4\mid m$, and the conductor is one. In \src{19684}{19686}, the symmetric power is indexed with multiplicities, including coincident local roots.
+\end{enumerate}
+The entry point cited in the original notes is \href{https://github.com/constantterm/gln/blob/9924a353b78b2920c20fdf585ae0e302d6206451/Results/Main.lean\#L152-L155}{\texttt{Results/Main.lean}, lines 152--155}. The independent verification record maintained by Sutherland \cite{Sutherland} is a separate resource. Checking formal declarations and their classical mathematical interpretation, replaying the full upstream verification, and proving the conditional implications in this paper are distinct tasks.
+
+The original notes also describe a Lean 4.12.0 formalization of the finite coefficient identity \eqref{eq:kernel}, based on Laurent-polynomial coefficient comparison. The file \texttt{Fejer4.lean} was not available with the source manuscript for this revision, so no formal-verification claim is made here. The elementary proof of Lemma~\ref{lem:kernel} is included in full.
+
+\medskip
+\noindent\textbf{Status.} This manuscript is a conditional preprint. It has not undergone peer review, and the upstream formal development has not been independently replayed for this manuscript. OpenAI Codex assisted with the English revision and LaTeX typesetting.
+
+\begin{thebibliography}{99}
+\bibitem{MR}
+K. Matom\"aki and M. Radziwi\l\l,
+\emph{Sign changes of Hecke eigenvalues},
+Geom. Funct. Anal. \textbf{25} (2015), 1937--1955,
+\href{https://doi.org/10.1007/S00039-015-0350-7}{doi:10.1007/S00039-015-0350-7};
+\href{https://arxiv.org/abs/1405.7671}{arXiv:1405.7671}, versions 1 and 2.
+
+\bibitem{Rouse}
+J. Rouse,
+\emph{Atkin--Serre type conjectures for automorphic representations on $\mathrm{GL}(2)$},
+Math. Res. Lett. \textbf{14} (2007), 189--204; \href{https://users.wfu.edu/rouseja/cv/atkinserre.pdf}{author's manuscript}.
+
+\bibitem{RT}
+J. Rouse and J. Thorner,
+\emph{The explicit Sato--Tate conjecture and densities pertaining to Lehmer-type questions},
+Trans. Amer. Math. Soc. \textbf{369} (2017), 3575--3604;
+\href{https://arxiv.org/abs/1305.5283}{arXiv:1305.5283}.
+
+\bibitem{LRS}
+F. Luca, M. Radziwi\l\l\ and I. E. Shparlinski,
+\emph{On the typical size and cancellations among the coefficients of some modular forms},
+Math. Proc. Cambridge Philos. Soc. \textbf{166} (2019), 173--189,
+\href{https://doi.org/10.1017/S0305004117000780}{doi:10.1017/S0305004117000780};
+\href{https://arxiv.org/abs/1308.6606}{arXiv:1308.6606}.
+
+\bibitem{GLN}
+Anonymous,
+\emph{gln},
+formalization repository, commit \texttt{9924a353b78b2920c20fdf585ae0e302d6206451},
+\href{https://github.com/constantterm/gln/tree/9924a353b78b2920c20fdf585ae0e302d6206451}{GitHub repository}.
+
+\bibitem{Sutherland}
+A. V. Sutherland,
+\emph{Independent verification record for gln},
+\url{https://math.mit.edu/~drew/gln/}.
+\end{thebibliography}
+\end{document}

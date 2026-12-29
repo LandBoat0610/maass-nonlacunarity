@@ -1,0 +1,7 @@
+Lean 4.12.0 (aarch64-unknown-linux-gnu)
+Command: lean Fejer4.lean
+Exit: 0
+'MaassKernel.kernel_coefficients' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaassKernel.weight_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaassKernel.weight_odd' depends on axioms: [propext, Quot.sound]
+'MaassKernel.weight_even' depends on axioms: [propext, Classical.choice, Quot.sound]
